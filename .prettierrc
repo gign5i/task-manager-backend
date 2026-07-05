@@ -1,0 +1,9 @@
+{
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "singleQuote": false,
+  "tabWidth": 2,
+  "quoteProps": "consistent",
+  "printWidth": 80,
+  "bracketSameLine": true
+}
