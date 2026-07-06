@@ -5,7 +5,12 @@ export class User {
 
   constructor(
     private readonly _login: string,
-    private readonly _name: string,
+    private readonly _email: string,
+    private readonly _firstName: string,
+    private readonly _lastName: string,
+    private readonly _surname: string | null,
+    private readonly _role: string,
+
     passwordHash?: string,
   ) {
     if (!!passwordHash && passwordHash.length) {
@@ -17,15 +22,31 @@ export class User {
     return this._login;
   }
 
-  get name() {
-    return this._name;
-  }
-
   get password() {
     return this._password;
   }
 
-  public async setPassword(password: string, salt: string): Promise<void> {
+  get email() {
+    return this._email;
+  }
+  get firstName() {
+    return this._firstName;
+  }
+
+  get lastName() {
+    return this._lastName;
+  }
+  get surname() {
+    return this._surname;
+  }
+  get role() {
+    return this._role;
+  }
+
+  public async setPassword(
+    password: string,
+    salt: string | number,
+  ): Promise<void> {
     this._password = await hash(password, salt);
   }
 

@@ -32,7 +32,13 @@ export class UserController extends BaseController implements IUserController {
         path: "/register",
         method: "post",
         func: this.register,
-        middlewares: [new ValidatorMiddleware(UserLoginDto)],
+        middlewares: [new ValidatorMiddleware(UserRegisterDto)],
+      },
+      {
+        path: "/logout",
+        method: "post",
+        func: this.logout,
+        middlewares: [new AuthGuard()],
       },
       {
         path: "/info",
@@ -48,13 +54,24 @@ export class UserController extends BaseController implements IUserController {
     res: Response,
     next: NextFunction,
   ): Promise<void> {
+    console.log("req.body: ", req.body);
     const verify = await this.userService.validateUser(req.body);
 
     if (!verify) {
       return next(new HTTPError(401, "Authentication failed", "login"));
     }
-    const jwt = this.setJwt(req.body.login, this.configService.get("SECRET"));
-    this.ok(res, { jwt });
+    const jwt = await this.setJwt(
+      req.body.login,
+      this.configService.get("SECRET"),
+    );
+    res.cookie("accessToken", jwt, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // Время жизни: 7 дней
+    })
+    
+    this.ok(res, { message: 'Login has been successful' }); // NOTE: проверка
   }
 
   async register(
@@ -64,7 +81,7 @@ export class UserController extends BaseController implements IUserController {
   ): Promise<void> {
     const newUser = await this.userService.createUser(req.body);
     if (!newUser) {
-      this.logger.error("User already exists");
+      return next(new HTTPError(422, "User already exist", "register"));
     }
     this.ok(res, { login: newUser.login, id: newUser.id });
   }
@@ -77,6 +94,25 @@ export class UserController extends BaseController implements IUserController {
     if (!user) return;
     const existedUser = await this.userService.getUser(user);
     this.ok(res, { login: existedUser.login, id: existedUser?.id });
+  }
+
+  async logout(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    const token = req.cookies['accessToken'];
+    if (token) {
+      res.clearCookie("accessToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: 'lax'
+      })
+      this.logger.log(`[UserController] | cookie has been successfuly deleted`);
+      this.ok(res, {});
+    } else {
+      this.ok(res, { message: 'failed operation'})
+    }
   }
 
   private async setJwt(login: string, secret: string): Promise<string> {

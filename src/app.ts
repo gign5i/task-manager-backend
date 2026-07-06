@@ -6,8 +6,11 @@ import { TYPES } from "@/types";
 import { json } from "body-parser";
 import { IUserController } from "@/types/user.controller.interface";
 import { UserController } from "@/controllers/user/user.controller";
-
-const PORT = 3005;
+import { IConfigService } from "@/types/config.service.interface";
+import { INeonService } from "@/types/neon.service.interface";
+import { IExceptionFilter } from "@/types/exception.filter.interface";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 
 @injectable()
 export class App {
@@ -18,9 +21,17 @@ export class App {
   constructor(
     @inject(TYPES.LoggerService) private logger: ILoggerService,
     @inject(TYPES.UserController) private userController: UserController,
+    @inject(TYPES.ConfigService) private configService: IConfigService,
+    @inject(TYPES.ExceptionFilter) private exceptionFilter: IExceptionFilter,
+
+    @inject(TYPES.NeonService) private neonService: INeonService,
   ) {
     this.app = express();
-    this.port = PORT;
+    this.port = Number(this.configService.get("PORT")) ?? 3005;
+  }
+
+  useExceptionFilter() {
+    this.app.use(this.exceptionFilter.catch.bind(this.exceptionFilter));
   }
 
   useMiddleware(): void {
@@ -28,12 +39,27 @@ export class App {
   }
 
   useRoutes(): void {
-    this.app.use("/users", this.userController.router);
+    this.app.use("/api/users", this.userController.router);
+  }
+
+  useCookies(): void {
+    this.app.use(cookieParser())
+  }
+
+  useCors(): void {
+    this.app.use(cors({
+      origin: "http://localhost:3000",
+      credentials: true,
+    }))
   }
 
   public appInitialize(): void {
+    this.neonService.initDB();
+    this.useCors();
+    this.useCookies();
     this.useMiddleware();
     this.useRoutes();
+    this.useExceptionFilter();
     this.server = this.app.listen(this.port);
     this.logger.log(`Server listening on port: ${this.port}`);
   }
