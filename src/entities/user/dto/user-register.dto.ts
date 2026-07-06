@@ -1,20 +1,7 @@
-import { IsEmail, IsString } from "class-validator";
+import { IsDate, IsString } from "class-validator";
+import { UserDto } from "@/entities/user/dto/user.dto";
 
-export class UserRegisterDto {
-  @IsEmail({}, { message: "Email is required" })
-  email: string;
-
-  @IsString({ message: "Login is required" })
-  login: string;
-
-  @IsString({ message: "firstName is required" })
-  firstName: string;
-
-  @IsString({ message: "lastName is required" })
-  lastName: string;
-
+export class UserRegisterDto extends UserDto {
   @IsString({ message: "password is required" })
   password: string;
-
-  surname: string;
 }

@@ -1,0 +1,39 @@
+import { TYPES } from "@/types";
+import { inject, injectable } from "inversify";
+import { IConfigService } from "@/types/config.service.interface";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { ILoggerService } from "@/types/logger.service.interface";
+import { INeonService } from "@/types/neon.service.interface";
+
+@injectable()
+export class NeonService implements INeonService {
+  db: NeonQueryFunction<any, any>;
+  constructor(
+    @inject(TYPES.ConfigService) private configService: IConfigService,
+    @inject(TYPES.LoggerService) private loggerService: ILoggerService,
+  ) {
+    this.db = neon(this.configService.get("DATABASE_URL"));
+  }
+
+  async initDB() {
+    try {
+      await this.db`CREATE TABLE IF NOT EXISTS users(
+        id SERIAL PRIMARY KEY,
+        login VARCHAR(255) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        first_name VARCHAR(255),
+        last_name VARCHAR(255),
+        surname VARCHAR(255),
+        role VARCHAR(255),
+        email VARCHAR(255) UNIQUE NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )`;
+      this.loggerService.log("[NeonService] initialized database table]");
+    } catch (e) {
+      this.loggerService.error(
+        "[NeonService] initialized database table has been failed]",
+      );
+    }
+  }
+}

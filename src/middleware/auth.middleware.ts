@@ -1,19 +1,20 @@
 import { IMiddleware } from "@/types/middleware.interface";
 import { NextFunction, Response, Request } from "express";
-import { verify } from "jsonwebtoken";
+import { JwtPayload, verify, VerifyErrors } from "jsonwebtoken";
 
 export class AuthMiddleware implements IMiddleware {
   constructor(private secret: string) {}
 
   execute(req: Request, res: Response, next: NextFunction) {
-    const credentials = req.headers.authorization;
+    // const credentials = req.headers.authorization;
+    const token = req.cookies['accessToken'];
 
-    if (credentials) {
-      verify(credentials.split(" ")[1], this.secret, (err, payload) => {
+    if (token) {
+      verify(token, this.secret, (err: VerifyErrors | null, payload?: JwtPayload | string) => {
         if (err) {
           next();
         } else if (payload && typeof payload !== "string") {
-          req.user = payload.email;
+          req.user = payload.login;
           next();
         } else {
           next();
