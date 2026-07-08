@@ -1,25 +1,34 @@
 import { IMiddleware } from "@/types/middleware.interface";
 import { NextFunction, Response, Request } from "express";
 import { JwtPayload, verify, VerifyErrors } from "jsonwebtoken";
+import { inject, injectable } from "inversify";
+import { TYPES } from "@/types";
+import { IConfigService } from "@/types/config.service.interface";
 
+@injectable()
 export class AuthMiddleware implements IMiddleware {
-  constructor(private secret: string) {}
+  constructor(
+    @inject(TYPES.ConfigService) private readonly configService: IConfigService,
+  ) {}
 
   execute(req: Request, res: Response, next: NextFunction) {
-    // const credentials = req.headers.authorization;
-    const token = req.cookies['accessToken'];
+    const token = req.cookies["accessToken"];
 
     if (token) {
-      verify(token, this.secret, (err: VerifyErrors | null, payload?: JwtPayload | string) => {
-        if (err) {
-          next();
-        } else if (payload && typeof payload !== "string") {
-          req.user = payload.login;
-          next();
-        } else {
-          next();
-        }
-      });
+      verify(
+        token,
+        this.configService.get("SECRET"),
+        (err: VerifyErrors | null, payload?: JwtPayload | string) => {
+          if (err) {
+            next();
+          } else if (payload && typeof payload !== "string") {
+            req.user = payload.login;
+            next();
+          } else {
+            next();
+          }
+        },
+      );
     } else {
       next();
     }

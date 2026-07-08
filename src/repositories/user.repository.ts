@@ -38,6 +38,7 @@ export class UserRepository implements IUserRepository {
       result.lastName,
       result.surname,
       result.role,
+      result.id,
       result.password,
     );
   }

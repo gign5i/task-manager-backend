@@ -13,6 +13,8 @@ import { NeonService } from "@/services/neon.service";
 import { IUserRepository } from "@/types/user.repository.interface";
 import { UserRepository } from "@/repositories/user.repository";
 import { ExceptionFilter } from "@/filters/exception.filter";
+import { IMiddleware } from "@/types/middleware.interface";
+import { AuthMiddleware } from "@/middleware/auth.middleware";
 
 export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
   bind<LoggerService>(TYPES.LoggerService).to(LoggerService).inSingletonScope();
@@ -21,6 +23,8 @@ export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
   bind<IUserService>(TYPES.UserService).to(UserService);
   bind<NeonService>(TYPES.NeonService).to(NeonService);
   bind<ExceptionFilter>(TYPES.ExceptionFilter).to(ExceptionFilter);
+  bind<IMiddleware>(TYPES.AuthMiddleware).to(AuthMiddleware);
+
   bind<IUserRepository>(TYPES.UserRepository)
     .to(UserRepository)
     .inSingletonScope();

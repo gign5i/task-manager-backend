@@ -39,9 +39,8 @@ export class UserService implements IUserService {
     await newUser.setPassword(password, saltRounds);
     console.log(newUser);
     return await this.usersRepository.create(newUser);
-    return;
   }
   async getUser(login: string) {
-    return login;
+    return await this.usersRepository.find(login);
   }
 }

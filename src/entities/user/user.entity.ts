@@ -10,7 +10,7 @@ export class User {
     private readonly _lastName: string,
     private readonly _surname: string | null,
     private readonly _role: string,
-
+    private readonly _id?: string,
     passwordHash?: string,
   ) {
     if (!!passwordHash && passwordHash.length) {
@@ -41,6 +41,9 @@ export class User {
   }
   get role() {
     return this._role;
+  }
+  get id() {
+    return this._id;
   }
 
   public async setPassword(

@@ -67,11 +67,11 @@ export class UserController extends BaseController implements IUserController {
     res.cookie("accessToken", jwt, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000 // Время жизни: 7 дней
-    })
-    
-    this.ok(res, { message: 'Login has been successful' }); // NOTE: проверка
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // Время жизни: 7 дней
+    });
+
+    this.ok(res, { message: "Login has been successful" }); // NOTE: проверка
   }
 
   async register(
@@ -92,26 +92,29 @@ export class UserController extends BaseController implements IUserController {
     next: NextFunction,
   ): Promise<void> {
     if (!user) return;
+    console.log(user);
     const existedUser = await this.userService.getUser(user);
-    this.ok(res, { login: existedUser.login, id: existedUser?.id });
+    this.ok(res, {
+      login: existedUser?.login ?? null,
+      id: existedUser?.id ?? null,
+      firstName: existedUser?.firstName ?? null,
+      lastName: existedUser?.lastName ?? null,
+      email: existedUser?.email ?? null,
+    });
   }
 
-  async logout(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> {
-    const token = req.cookies['accessToken'];
+  async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const token = req.cookies["accessToken"];
     if (token) {
       res.clearCookie("accessToken", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: 'lax'
-      })
+        sameSite: "lax",
+      });
       this.logger.log(`[UserController] | cookie has been successfuly deleted`);
       this.ok(res, {});
     } else {
-      this.ok(res, { message: 'failed operation'})
+      this.ok(res, { message: "failed operation" });
     }
   }
 

@@ -4,13 +4,13 @@ import { inject, injectable } from "inversify";
 import { ILoggerService } from "@/types/logger.service.interface";
 import { TYPES } from "@/types";
 import { json } from "body-parser";
-import { IUserController } from "@/types/user.controller.interface";
 import { UserController } from "@/controllers/user/user.controller";
 import { IConfigService } from "@/types/config.service.interface";
 import { INeonService } from "@/types/neon.service.interface";
 import { IExceptionFilter } from "@/types/exception.filter.interface";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import { IMiddleware } from "@/types/middleware.interface";
 
 @injectable()
 export class App {
@@ -23,7 +23,7 @@ export class App {
     @inject(TYPES.UserController) private userController: UserController,
     @inject(TYPES.ConfigService) private configService: IConfigService,
     @inject(TYPES.ExceptionFilter) private exceptionFilter: IExceptionFilter,
-
+    @inject(TYPES.AuthMiddleware) private authMiddleware: IMiddleware,
     @inject(TYPES.NeonService) private neonService: INeonService,
   ) {
     this.app = express();
@@ -36,6 +36,11 @@ export class App {
 
   useMiddleware(): void {
     this.app.use(json());
+    const authMiddleWare = this.authMiddleware.execute.bind(
+      this.authMiddleware,
+    );
+
+    this.app.use(authMiddleWare);
   }
 
   useRoutes(): void {
@@ -43,14 +48,16 @@ export class App {
   }
 
   useCookies(): void {
-    this.app.use(cookieParser())
+    this.app.use(cookieParser());
   }
 
   useCors(): void {
-    this.app.use(cors({
-      origin: "http://localhost:3000",
-      credentials: true,
-    }))
+    this.app.use(
+      cors({
+        origin: "http://localhost:3000",
+        credentials: true,
+      }),
+    );
   }
 
   public appInitialize(): void {

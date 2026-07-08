@@ -7,4 +7,5 @@ export const TYPES = {
   NeonService: Symbol.for("NeonService"),
   UserRepository: Symbol.for("UserRepository"),
   ExceptionFilter: Symbol.for("ExceptionFilter"),
+  AuthMiddleware: Symbol.for("AuthMiddleware"),
 };
