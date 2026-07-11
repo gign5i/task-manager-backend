@@ -17,7 +17,8 @@ export class NeonService implements INeonService {
 
   async initDB() {
     try {
-      await this.db`CREATE TABLE IF NOT EXISTS users(
+      await this.db`
+        CREATE TABLE IF NOT EXISTS users(
         id SERIAL PRIMARY KEY,
         login VARCHAR(255) UNIQUE NOT NULL,
         password VARCHAR(255) NOT NULL,
@@ -28,8 +29,37 @@ export class NeonService implements INeonService {
         email VARCHAR(255) UNIQUE NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )`;
-      this.loggerService.log("[NeonService] initialized database table]");
+        );
+        `.then(() => {
+          this.loggerService.log("[NeonService | users]: table is created")
+        });
+      await this.db`
+       CREATE TABLE IF NOT EXISTS tasks(
+        id SERIAL PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        description VARCHAR(255) NOT NULL,
+        author VARCHAR(255) NOT NULL,
+        status VARCHAR(255) NOT NULL,
+        type VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+      `.then(() => {
+        this.loggerService.log("[NeonService | tasks]: table is created")
+      });
+      await this.db`
+       CREATE TABLE IF NOT EXISTS comments(
+        id SERIAL PRIMARY KEY,
+        task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+        content VARCHAR(255) NOT NULL,
+        author VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        `.then(() => {
+          this.loggerService.log("[NeonService | comments]: table is created")
+        });
+      this.loggerService.log("[NeonService] database is connected]");
     } catch (e) {
       this.loggerService.error(
         "[NeonService] initialized database table has been failed]",

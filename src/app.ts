@@ -11,6 +11,7 @@ import { IExceptionFilter } from "@/types/exception.filter.interface";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { IMiddleware } from "@/types/middleware.interface";
+import { TaskController } from "./controllers/task/task.controller";
 
 @injectable()
 export class App {
@@ -21,6 +22,7 @@ export class App {
   constructor(
     @inject(TYPES.LoggerService) private logger: ILoggerService,
     @inject(TYPES.UserController) private userController: UserController,
+    @inject(TYPES.TaskController) private taskController: TaskController,
     @inject(TYPES.ConfigService) private configService: IConfigService,
     @inject(TYPES.ExceptionFilter) private exceptionFilter: IExceptionFilter,
     @inject(TYPES.AuthMiddleware) private authMiddleware: IMiddleware,
@@ -44,6 +46,7 @@ export class App {
   }
 
   useRoutes(): void {
+    this.app.use("/api/task", this.taskController.router)
     this.app.use("/api/users", this.userController.router);
   }
 

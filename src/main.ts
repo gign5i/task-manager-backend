@@ -15,6 +15,12 @@ import { UserRepository } from "@/repositories/user.repository";
 import { ExceptionFilter } from "@/filters/exception.filter";
 import { IMiddleware } from "@/types/middleware.interface";
 import { AuthMiddleware } from "@/middleware/auth.middleware";
+import { ITaskRepository } from "./types/task.repository.interface";
+import { TaskRepository } from "./repositories/task.repository";
+import { ITaskController } from "./types/task.controller.interface";
+import { TaskController } from "./controllers/task/task.controller";
+import { ITaskService } from "./types/task.service.interface";
+import { TaskService } from "./services/task.service";
 
 export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
   bind<LoggerService>(TYPES.LoggerService).to(LoggerService).inSingletonScope();
@@ -24,10 +30,14 @@ export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
   bind<NeonService>(TYPES.NeonService).to(NeonService);
   bind<ExceptionFilter>(TYPES.ExceptionFilter).to(ExceptionFilter);
   bind<IMiddleware>(TYPES.AuthMiddleware).to(AuthMiddleware);
-
+  bind<ITaskController>(TYPES.TaskController).to(TaskController).inSingletonScope();
   bind<IUserRepository>(TYPES.UserRepository)
     .to(UserRepository)
     .inSingletonScope();
+  bind<ITaskRepository>(TYPES.TaskRepository)
+    .to(TaskRepository)
+    .inSingletonScope();
+  bind<ITaskService>(TYPES.TaskService).to(TaskService).inSingletonScope();
   bind<App>(TYPES.Application).to(App);
 });
 

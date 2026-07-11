@@ -6,6 +6,10 @@ export const TYPES = {
   UserService: Symbol.for("UserService"),
   NeonService: Symbol.for("NeonService"),
   UserRepository: Symbol.for("UserRepository"),
+  TaskRepository: Symbol.for("TaskRepository"),
+  TaskService: Symbol.for("TaskService"),
+  TaskController: Symbol.for('TaskController'),
+  CommentRepository: Symbol.for("CommentRepository"),
   ExceptionFilter: Symbol.for("ExceptionFilter"),
   AuthMiddleware: Symbol.for("AuthMiddleware"),
 };

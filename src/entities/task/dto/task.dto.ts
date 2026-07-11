@@ -1,5 +1,5 @@
 import { IsArray, IsOptional, IsString } from "class-validator";
-import { CommentDto } from "@/entities/comment/dto/comment-dto";
+import { CommentDto } from "@/entities/comment/dto/comment.dto";
 
 export class TaskDto {
   @IsString()
@@ -9,7 +9,7 @@ export class TaskDto {
   description: string;
 
   @IsString()
-  creator: string;
+  author: string;
 
   @IsString()
   status: string;
