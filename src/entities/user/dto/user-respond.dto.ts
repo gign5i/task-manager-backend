@@ -6,8 +6,8 @@ export class UserRespondDto extends UserDto {
   id: number;
 
   @IsDate({ message: "createdAt is required" })
-  createdAt: Date;
+  created_at: Date;
 
   @IsDate({ message: "updatedAt is required" })
-  updatedAt: Date;
+  updated_at: Date;
 }

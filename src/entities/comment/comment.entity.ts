@@ -1,4 +1,4 @@
-export class CommentEntity {
+export class Comment {
   constructor(
     private readonly _content: string,
     private readonly _author: string,

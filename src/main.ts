@@ -21,23 +21,46 @@ import { ITaskController } from "./types/task.controller.interface";
 import { TaskController } from "./controllers/task/task.controller";
 import { ITaskService } from "./types/task.service.interface";
 import { TaskService } from "./services/task.service";
+import { ICommentController } from "./types/comment.controller.interface";
+import { CommentController } from "./controllers/comment/comment.controller";
+import { ICommentRepository } from "./types/comment.repository.interface";
+import { CommentRepository } from "./repositories/comment.repository";
+import { ICommentService } from "./types/comment.service.interface";
+import { CommentService } from "./services/comment.service";
 
 export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
   bind<LoggerService>(TYPES.LoggerService).to(LoggerService).inSingletonScope();
   bind<ConfigService>(TYPES.ConfigService).to(ConfigService).inSingletonScope();
-  bind<IUserController>(TYPES.UserController).to(UserController);
-  bind<IUserService>(TYPES.UserService).to(UserService);
-  bind<NeonService>(TYPES.NeonService).to(NeonService);
+  bind<IUserController>(TYPES.UserController)
+    .to(UserController)
+    .inSingletonScope();
+  bind<IUserService>(TYPES.UserService).to(UserService).inSingletonScope();
+  bind<NeonService>(TYPES.NeonService).to(NeonService).inSingletonScope();
   bind<ExceptionFilter>(TYPES.ExceptionFilter).to(ExceptionFilter);
   bind<IMiddleware>(TYPES.AuthMiddleware).to(AuthMiddleware);
-  bind<ITaskController>(TYPES.TaskController).to(TaskController).inSingletonScope();
+
   bind<IUserRepository>(TYPES.UserRepository)
     .to(UserRepository)
+    .inSingletonScope();
+
+  bind<ITaskController>(TYPES.TaskController)
+    .to(TaskController)
     .inSingletonScope();
   bind<ITaskRepository>(TYPES.TaskRepository)
     .to(TaskRepository)
     .inSingletonScope();
   bind<ITaskService>(TYPES.TaskService).to(TaskService).inSingletonScope();
+
+  bind<ICommentController>(TYPES.CommentController)
+    .to(CommentController)
+    .inSingletonScope();
+  bind<ICommentRepository>(TYPES.CommentRepository)
+    .to(CommentRepository)
+    .inSingletonScope();
+  bind<ICommentService>(TYPES.CommentService)
+    .to(CommentService)
+    .inSingletonScope();
+
   bind<App>(TYPES.Application).to(App);
 });
 

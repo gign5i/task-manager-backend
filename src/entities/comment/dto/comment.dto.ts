@@ -6,7 +6,4 @@ export class CommentDto {
 
   @IsString()
   author: string;
-
-  @IsString()
-  status: string;
 }

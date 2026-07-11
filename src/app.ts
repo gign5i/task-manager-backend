@@ -12,6 +12,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import { IMiddleware } from "@/types/middleware.interface";
 import { TaskController } from "./controllers/task/task.controller";
+import { CommentController } from "./controllers/comment/comment.controller";
 
 @injectable()
 export class App {
@@ -23,6 +24,8 @@ export class App {
     @inject(TYPES.LoggerService) private logger: ILoggerService,
     @inject(TYPES.UserController) private userController: UserController,
     @inject(TYPES.TaskController) private taskController: TaskController,
+    @inject(TYPES.CommentController)
+    private commentController: CommentController,
     @inject(TYPES.ConfigService) private configService: IConfigService,
     @inject(TYPES.ExceptionFilter) private exceptionFilter: IExceptionFilter,
     @inject(TYPES.AuthMiddleware) private authMiddleware: IMiddleware,
@@ -46,7 +49,8 @@ export class App {
   }
 
   useRoutes(): void {
-    this.app.use("/api/task", this.taskController.router)
+    this.app.use("/api/comment", this.commentController.router);
+    this.app.use("/api/task", this.taskController.router);
     this.app.use("/api/users", this.userController.router);
   }
 

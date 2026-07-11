@@ -1,13 +1,18 @@
-import { IsDate, IsNumber } from "class-validator";
+import { IsArray, IsDate, IsNumber, IsOptional } from "class-validator";
 import { TaskDto } from "@/entities/task/dto/task.dto";
+import { CommentRespondDto } from "@/entities/comment/dto/comment-respond.dto";
 
 export class TaskRespondDto extends TaskDto {
   @IsNumber()
   id: number;
 
   @IsDate({ message: "createdAt is required" })
-  createdAt: Date;
+  created_at: Date;
 
   @IsDate({ message: "updatedAt is required" })
-  updatedAt: Date;
+  updated_at: Date;
+
+  @IsArray()
+  @IsOptional()
+  comments: CommentRespondDto[];
 }

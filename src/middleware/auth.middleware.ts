@@ -22,7 +22,10 @@ export class AuthMiddleware implements IMiddleware {
           if (err) {
             next();
           } else if (payload && typeof payload !== "string") {
-            req.user = payload.login;
+            req.user = {
+              login: payload.login,
+              id: payload.id,
+            };
             next();
           } else {
             next();
