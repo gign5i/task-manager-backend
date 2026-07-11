@@ -60,8 +60,11 @@ export class UserController extends BaseController implements IUserController {
     if (!verify) {
       return next(new HTTPError(401, "Authentication failed", "login"));
     }
+
+    const user = await this.userService.getUser(req.body.login);
     const jwt = await this.setJwt(
-      req.body.login,
+      user?.login!,
+      Number(user?.id)!,
       this.configService.get("SECRET"),
     );
     res.cookie("accessToken", jwt, {
@@ -93,7 +96,7 @@ export class UserController extends BaseController implements IUserController {
   ): Promise<void> {
     if (!user) return;
     console.log(user);
-    const existedUser = await this.userService.getUser(user);
+    const existedUser = await this.userService.getUser(user.login);
     this.ok(res, {
       login: existedUser?.login ?? null,
       id: existedUser?.id ?? null,
@@ -118,11 +121,16 @@ export class UserController extends BaseController implements IUserController {
     }
   }
 
-  private async setJwt(login: string, secret: string): Promise<string> {
+  private async setJwt(
+    login: string,
+    id: number,
+    secret: string,
+  ): Promise<string> {
     return new Promise<string>(async (resolve, reject) =>
       sign(
         {
           login,
+          id,
           iat: Math.floor(Date.now() / 1000),
         },
         secret,

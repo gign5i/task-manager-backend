@@ -1,5 +1,4 @@
-import { IsArray, IsOptional, IsString } from "class-validator";
-import { CommentDto } from "@/entities/comment/dto/comment.dto";
+import { IsString } from "class-validator";
 
 export class TaskDto {
   @IsString()
@@ -16,8 +15,4 @@ export class TaskDto {
 
   @IsString()
   type: string;
-
-  @IsArray()
-  @IsOptional()
-  comments: CommentDto[];
 }

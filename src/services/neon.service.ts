@@ -31,8 +31,8 @@ export class NeonService implements INeonService {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         `.then(() => {
-          this.loggerService.log("[NeonService | users]: table is created")
-        });
+        this.loggerService.log("[NeonService | users]: table is created");
+      });
       await this.db`
        CREATE TABLE IF NOT EXISTS tasks(
         id SERIAL PRIMARY KEY,
@@ -45,20 +45,22 @@ export class NeonService implements INeonService {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
       `.then(() => {
-        this.loggerService.log("[NeonService | tasks]: table is created")
+        this.loggerService.log("[NeonService | tasks]: table is created");
       });
       await this.db`
        CREATE TABLE IF NOT EXISTS comments(
         id SERIAL PRIMARY KEY,
         task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id),
         content VARCHAR(255) NOT NULL,
         author VARCHAR(255) NOT NULL,
+        status VARCHAR(255) NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         `.then(() => {
-          this.loggerService.log("[NeonService | comments]: table is created")
-        });
+        this.loggerService.log("[NeonService | comments]: table is created");
+      });
       this.loggerService.log("[NeonService] database is connected]");
     } catch (e) {
       this.loggerService.error(
