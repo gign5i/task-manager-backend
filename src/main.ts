@@ -27,6 +27,12 @@ import { ICommentRepository } from "./types/comment.repository.interface";
 import { CommentRepository } from "./repositories/comment.repository";
 import { ICommentService } from "./types/comment.service.interface";
 import { CommentService } from "./services/comment.service";
+import { IProjectRepository } from "@/types/project.repository.interface";
+import { ProjectRepository } from "@/repositories/project.repository";
+import { IProjectService } from "@/types/project.service.interface";
+import { ProjectService } from "@/services/project.service";
+import { IProjectController } from "@/types/project.controller.interface";
+import { ProjectController } from "@/controllers/project/project.controller";
 
 export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
   bind<LoggerService>(TYPES.LoggerService).to(LoggerService).inSingletonScope();
@@ -59,6 +65,16 @@ export const appBindings = new ContainerModule((bind: interfaces.Bind) => {
     .inSingletonScope();
   bind<ICommentService>(TYPES.CommentService)
     .to(CommentService)
+    .inSingletonScope();
+
+  bind<IProjectController>(TYPES.ProjectController)
+    .to(ProjectController)
+    .inSingletonScope();
+  bind<IProjectRepository>(TYPES.ProjectRepository)
+    .to(ProjectRepository)
+    .inSingletonScope();
+  bind<IProjectService>(TYPES.ProjectService)
+    .to(ProjectService)
     .inSingletonScope();
 
   bind<App>(TYPES.Application).to(App);

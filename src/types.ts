@@ -15,6 +15,10 @@ export const TYPES = {
   CommentService: Symbol.for("CommentService"),
   CommentController: Symbol.for("CommentController"),
 
+  ProjectRepository: Symbol.for("ProjectRepository"),
+  ProjectService: Symbol.for("ProjectService"),
+  ProjectController: Symbol.for("ProjectController"),
+
   ExceptionFilter: Symbol.for("ExceptionFilter"),
   AuthMiddleware: Symbol.for("AuthMiddleware"),
 };

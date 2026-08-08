@@ -5,4 +5,5 @@ export interface IUserController {
   register: (req: Request, res: Response, next: NextFunction) => Promise<void>;
   logout: (req: Request, res: Response, next: NextFunction) => Promise<void>;
   info: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+  getAll: (req: Request, res: Response, next: NextFunction) => Promise<void>;
 }

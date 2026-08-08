@@ -7,6 +7,7 @@ import { UserRegisterDto } from "@/entities/user/dto/user-register.dto";
 import { User } from "@/entities/user/user.entity";
 
 import { IUserRepository } from "@/types/user.repository.interface";
+import { UsersInfoRespondDto } from "@/entities/user/dto/users-info-respond.dto";
 
 @injectable()
 export class UserService implements IUserService {
@@ -42,5 +43,9 @@ export class UserService implements IUserService {
   }
   async getUser(login: string) {
     return await this.usersRepository.find(login);
+  }
+
+  async getAll(): Promise<UsersInfoRespondDto[] | null> {
+    return await this.usersRepository.getAll();
   }
 }

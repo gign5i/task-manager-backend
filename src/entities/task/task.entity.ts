@@ -7,6 +7,8 @@ export class Task {
     private readonly _author: string,
     private readonly _status: string,
     private readonly _type: string,
+    private readonly _author_id: number,
+    private readonly _project_id: number,
     private readonly _comments?: TaskDto[],
   ) {}
 
@@ -25,6 +27,15 @@ export class Task {
   get type() {
     return this._type;
   }
+
+  get author_id() {
+    return this._author_id;
+  }
+
+  get project_id() {
+    return this._project_id;
+  }
+
   get comments() {
     return this?._comments ?? null;
   }

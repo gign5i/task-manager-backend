@@ -5,6 +5,8 @@ import { INeonService } from "@/types/neon.service.interface";
 import { UserRegisterDto } from "@/entities/user/dto/user-register.dto";
 import { User } from "@/entities/user/user.entity";
 import { UserService } from "@/services/user.service";
+import { UserRespondDto } from "@/entities/user/dto/user-respond.dto";
+import { UsersInfoRespondDto } from "@/entities/user/dto/users-info-respond.dto";
 
 @injectable()
 export class UserRepository implements IUserRepository {
@@ -41,5 +43,16 @@ export class UserRepository implements IUserRepository {
       result.id,
       result.password,
     );
+  }
+
+  async getAll(): Promise<UsersInfoRespondDto[] | null> {
+    const result = (await this.neonService.db`
+    SELECT id, first_name as "firstName", last_name as "lastName", role, email 
+    FROM users
+    `) as UsersInfoRespondDto[];
+
+    if (!result) return null;
+
+    return result;
   }
 }

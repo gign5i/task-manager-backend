@@ -46,6 +46,12 @@ export class UserController extends BaseController implements IUserController {
         func: this.info,
         middlewares: [new AuthGuard()],
       },
+      {
+        path: "/all",
+        method: "get",
+        func: this.getAll,
+        middlewares: [new AuthGuard()],
+      },
     ]);
   }
 
@@ -103,6 +109,7 @@ export class UserController extends BaseController implements IUserController {
       firstName: existedUser?.firstName ?? null,
       lastName: existedUser?.lastName ?? null,
       email: existedUser?.email ?? null,
+      role: existedUser?.role ?? null,
     });
   }
 
@@ -119,6 +126,14 @@ export class UserController extends BaseController implements IUserController {
     } else {
       this.ok(res, { message: "failed operation" });
     }
+  }
+
+  async getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const result = await this.userService.getAll();
+
+    this.ok(res, {
+      data: result,
+    });
   }
 
   private async setJwt(

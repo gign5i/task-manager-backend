@@ -9,6 +9,8 @@ import { AuthGuard } from "@/common/auth.guard";
 import { ValidatorMiddleware } from "@/middleware/validator.middleware";
 import { ITaskService } from "@/types/task.service.interface";
 import { HTTPError } from "@/common/http-error.class";
+import { TaskStatusDto } from "@/entities/task/dto/task.status.dto";
+import { TaskParticipantDto } from "@/entities/task_participants/dto/task-participant.dto";
 
 @injectable()
 export class TaskController extends BaseController implements ITaskController {
@@ -25,7 +27,7 @@ export class TaskController extends BaseController implements ITaskController {
         middlewares: [new AuthGuard(), new ValidatorMiddleware(TaskDto)],
       },
       {
-        path: "/update-task/:taskId",
+        path: "/update/:taskId",
         method: "patch",
         func: this.updateTaskById,
         middlewares: [new AuthGuard(), new ValidatorMiddleware(TaskDto)],
@@ -47,6 +49,36 @@ export class TaskController extends BaseController implements ITaskController {
         method: "delete",
         func: this.deleteTaskById,
         middlewares: [new AuthGuard()],
+      },
+      {
+        path: "/change-status/:taskId",
+        method: "patch",
+        func: this.changeStatus,
+        middlewares: [new AuthGuard(), new ValidatorMiddleware(TaskStatusDto)],
+      },
+      {
+        path: "/participant/",
+        method: "post",
+        func: this.addParticipant,
+        middlewares: [
+          /*new AuthGuard(),*/
+          new ValidatorMiddleware(TaskParticipantDto),
+        ],
+      },
+      {
+        path: "/participant/",
+        method: "delete",
+        func: this.deleteParticipant,
+        middlewares: [
+          /*new AuthGuard(),*/
+          new ValidatorMiddleware(TaskParticipantDto),
+        ],
+      },
+      {
+        path: "/participant/:taskId",
+        method: "get",
+        func: this.getParticipants,
+        middlewares: [/*new AuthGuard(),*/],
       },
     ]);
   }
@@ -132,6 +164,65 @@ export class TaskController extends BaseController implements ITaskController {
 
     this.ok(res, {
       message: `task ${taskId} has been updated`,
+    });
+  }
+
+  async changeStatus(
+    req: Request<{ taskId: string }, {}, TaskStatusDto>,
+    res: Response,
+    next: NextFunction,
+  ) {
+    const { taskId } = req.params;
+    const { status } = req.body;
+
+    await this.taskService.changeStatus(Number(taskId), status);
+
+    this.ok(res, {
+      message: `status has been updated to the task ${taskId}`,
+    });
+  }
+
+  async addParticipant(
+    req: Request<{}, {}, TaskParticipantDto>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    const info = req.body;
+
+    await this.taskService.addParticipant(info);
+
+    this.ok(res, {
+      message: `Participant with id:${info.user_id} has been added to the task with id:${info.task_id}`,
+    });
+  }
+
+  async deleteParticipant(
+    req: Request<{}, {}, TaskParticipantDto>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    const info = req.body;
+
+    await this.taskService.deleteParticipant(info);
+
+    this.ok(res, {
+      message: `Participant with id:${info.user_id} has been deleted from the task with id:${info.task_id}`,
+    });
+  }
+
+  async getParticipants(
+    req: Request<{ taskId: number }, {}, {}>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    const { taskId } = req.params;
+
+    const paramValue = Number(taskId);
+
+    const result = await this.taskService.getParticipants(paramValue);
+
+    this.ok(res, {
+      data: result,
     });
   }
 }
